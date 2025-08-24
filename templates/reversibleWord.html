@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Reversable Checker</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 40px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: #fff;
+      color: #111;
+    }
+    h1 {
+      font-weight: 900;
+      font-size: 36px;
+      margin-bottom: 20px;
+    }
+    input[type="text"] {
+      width: 320px;
+      font-size: 20px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1px solid #ccc;
+      outline: none;
+      box-sizing: border-box;
+    }
+    input[type="text"]:focus {
+      border-color: #3b82f6;
+      box-shadow: 0 0 6px #3b82f6aa;
+    }
+    button {
+      margin-top: 18px;
+      width: 320px;
+      font-size: 20px;
+      font-weight: 700;
+      background-color: #3b82f6;
+      border: none;
+      border-radius: 14px;
+      color: white;
+      padding: 14px 0;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+    button:hover {
+      background-color: #2563eb;
+    }
+    #result {
+      margin-top: 20px;
+      font-size: 20px;
+      color: #22c55e; /* bright green */
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <h1>Reversable Checker</h1>
+  <input id="wordInput" type="text" placeholder="Enter a word" aria-label="word input" />
+  <button id="checkBtn">Check</button>
+  <div id="result" role="alert" aria-live="polite"></div>
+
+  <script>
+    const input = document.getElementById('wordInput');
+    const btn = document.getElementById('checkBtn');
+    const result = document.getElementById('result');
+
+    function cleanLetters(s) {
+      const matched = s.match(/[a-zA-Z]/g);
+      return matched ? matched.join('') : '';
+    }
+
+    function checkReversible(raw) {
+      if (raw.trim() === '') {
+        return 'nothing was input so it can not be reversed';
+      }
+
+      const cleaned = cleanLetters(raw);
+      if (!cleaned) {
+        return 'only alphabetical characters accepted';
+      }
+
+      const lower = cleaned.toLowerCase();
+      const rev = lower.split('').reverse().join('');
+      if (lower === rev) {
+        return `"${cleaned}" is reversable!`;
+      }
+      return 'this word is not reversible';
+    }
+
+    function updateResult() {
+      const msg = checkReversible(input.value);
+      result.textContent = msg;
+    }
+
+    btn.addEventListener('click', updateResult);
+    input.addEventListener('keydown', e => {
+      if (e.key === 'Enter') updateResult();
+    });
+  </script>
+</body>
+</html>
