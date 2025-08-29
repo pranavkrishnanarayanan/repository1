@@ -1,342 +1,239 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1"/>
-  <title>PrakticAI — Your Virtual AI Music Teacher</title>
+  <meta charset="UTF-8">
+  <title>PrakticAI - Music Practice Assistant</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
   <style>
-    :root {
-      --bg: #67117b;
-      --card: #ffffff;
-      --accent: #14c7cf;
-      --pink: #f5a7d4;
-      --text: #1f2937;
-      --text-inv: #ffffff;
-      --shadow: 0 10px 25px rgba(0,0,0,.25);
-      --radius: 20px;
-    }
-    * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
-      background: var(--bg);
-      color: var(--text-inv);
-      line-height: 1.5;
-      display: grid; place-items: start center; padding: 20px;
-    }
-    header { text-align: center; margin: 8px 0 16px; }
-    .brand { font-size: clamp(28px, 5vw, 44px); font-weight: 900; color: var(--accent); }
-    .tagline { color: var(--pink); margin-top: 4px; }
-
-    .wrap { width: min(1100px, 96vw); display: grid; gap: 18px; }
-    .card {
-      background: var(--card); color: var(--text);
-      border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px;
+      padding: 0;
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #67117b, #0f172a);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
     }
 
-    /* screens */
-    .screen { display: none; }
-    .screen.active { display: block; }
-
-    label { display:block; font-weight:700; margin:10px 0 6px; }
-    input[type="text"], input[type="number"], select, textarea {
-      width: 100%; border: 1px solid #e5e7eb; border-radius: 12px; padding: 12px 14px; font-size: 16px; outline: none;
+    h1 {
+      margin: 20px 0;
+      font-weight: 600;
+      text-align: center;
     }
-    textarea { min-height: 70px; }
-    input:focus, select:focus, textarea:focus {
-      border-color: var(--accent); box-shadow: 0 0 0 4px rgba(20,199,207,.18);
-    }
-    .btn {
-      margin-top: 12px; background: #5a1a84; color: var(--text-inv); border: none;
-      border-radius: 14px; padding: 12px 16px; font-size: 16px; font-weight: 800; cursor: pointer;
-      transition: transform .03s ease, filter .15s ease;
-    }
-    .btn:hover { filter: brightness(1.05); }
-    .btn:active { transform: translateY(1px); }
 
-    .grid { display: grid; gap: 16px; }
-    @media(min-width: 980px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
-    .chip { display:inline-block; padding:4px 10px; border-radius:999px; background:#ede9fe; color:#5b21b6; font-weight:700; font-size:13px; }
-    .subtle { color:#6b7280; font-size: 13px; }
-    .assistant { background: #ffe7f3; }
-    .hidden { display: none !important; }
-    .imgBox img { max-width: 100%; border-radius: 16px; box-shadow: var(--shadow); }
+    .container {
+      background: rgba(255, 255, 255, 0.05);
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0px 4px 15px rgba(0, 0, 0, 0.4);
+      max-width: 600px;
+      width: 90%;
+      margin-bottom: 30px;
+    }
 
-    .status-dot { width:10px; height:10px; border-radius:50%; background:#ef4444; display:inline-block; margin-right:6px; vertical-align: middle; }
-    .status-dot.ok { background:#10b981; }
+    label {
+      display: block;
+      margin: 10px 0 5px;
+      font-weight: 400;
+    }
+
+    select, input, textarea, button {
+      font-family: 'Poppins', sans-serif;
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      border: none;
+      margin-bottom: 15px;
+    }
+
+    button {
+      background: #9333ea;
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    button:hover {
+      background: #7e22ce;
+    }
+
+    .metronome {
+      margin-top: 20px;
+      text-align: center;
+    }
+
+    .feedback {
+      margin-top: 15px;
+      padding: 15px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.08);
+      font-size: 14px;
+    }
+
+    .generated-image {
+      margin-top: 20px;
+      text-align: center;
+    }
+
+    .generated-image img {
+      max-width: 100%;
+      border-radius: 12px;
+      margin-top: 10px;
+    }
   </style>
 </head>
 <body>
-  <header>
-    <div class="brand">PrakticAI</div>
-    <div class="tagline">Your Virtual AI Music Teacher</div>
-  </header>
+  <h1>🎶 PrakticAI - Your Music Practice Assistant</h1>
 
-  <main class="wrap">
-    <!-- Screen: Registration -->
-    <section id="screen-register" class="screen active">
-      <div class="card">
-        <h2>Music Registration</h2>
-        <form id="regForm">
-          <label for="name">Name</label>
-          <input id="name" name="name" type="text" placeholder="Enter your name" required />
-          <label for="age">Age</label>
-          <input id="age" name="age" type="number" min="6" max="100" placeholder="e.g., 14" required />
-          <label for="instrument">Preferred Instrument</label>
-          <select id="instrument" name="instrument" required>
-            <option value="" disabled selected>Select instrument</option>
-            <option>Cello</option><option>Violin</option><option>Viola</option>
-            <option>Piano</option><option>Guitar</option><option>Flute</option>
-            <option>Clarinet</option><option>Voice</option><option>Drums</option>
-          </select>
-          <label for="level">Level of Proficiency</label>
-          <select id="level" name="level" required>
-            <option value="" disabled selected>Select level</option>
-            <option>Beginner</option><option>Intermediate</option><option>Advanced</option><option>Performance</option>
-          </select>
-          <button class="btn" type="submit">Get Started</button>
-        </form>
-      </div>
-    </section>
+  <div class="container">
+    <!-- Piece Selection -->
+    <label for="piece">Choose Your Piece:</label>
+    <select id="piece">
+      <option value="Moonlight Sonata – Beethoven">Beethoven - Moonlight Sonata</option>
+      <option value="Clair de Lune – Debussy">Debussy - Clair de Lune</option>
+      <option value="The Four Seasons – Vivaldi">Vivaldi - The Four Seasons</option>
+      <option value="Raga Bhairav – Traditional Indian">Traditional Indian - Raga Bhairav</option>
+      <option value="Cello Suite No.1 – Bach">Bach - Cello Suite No.1</option>
+    </select>
 
-    <!-- Screen: Practice -->
-    <section id="screen-practice" class="screen">
-      <div class="grid grid-2">
-        <!-- Metronome + Microphone -->
-        <div class="card">
-          <h3>Metronome</h3>
-          <div class="subtle">Set tempo and press Start.</div>
-          <div style="display:flex; gap:10px; align-items:center; flex-wrap: wrap;">
-            <div class="chip"><span id="bpmVal">100</span> BPM</div>
-            <input id="bpm" type="range" min="30" max="240" value="100" style="flex:1" />
-            <button id="metroToggle" class="btn">Start</button>
-          </div>
-          <hr style="margin:16px 0; border:none; border-top:1px solid #eee" />
-          <h3>Live Listening</h3>
-          <div style="display:flex; gap:12px; align-items:center;">
-            <span id="micDot" class="status-dot" title="microphone status"></span>
-            <button id="micBtn" class="btn">Enable Microphone</button>
-            <span class="subtle">Local pitch analysis</span>
-          </div>
-          <p class="subtle">Detected pitch: <strong id="pitchText">—</strong> • Note: <strong id="noteText">—</strong></p>
-        </div>
+    <!-- Record and Compare -->
+    <button id="recordBtn">🎤 Record & Compare</button>
+    <button id="stopRecordBtn" style="display:none; margin-bottom:10px;">⏹️ Stop Recording</button>
+    <audio id="audioPlayback" controls style="display:none; width:100%; margin-bottom:10px;"></audio>
+    <div class="feedback" id="feedbackBox">
+      Feedback will appear here after AI comparison.
+    </div>
+  </div>
 
-        <!-- Music Assistant + Image Generation -->
-        <div class="card assistant">
-          <h3>Music Assistant</h3>
-          <p class="subtle"><b>Only for piece titles.</b> Add mood and a short description to generate artwork that helps you visualize the music.</p>
-          <label>Piece Title</label>
-         <p>Select the piece you want to practice:</p>
-<select id="pieceSelect">
-  <option value="">-- Choose a piece --</option>
-  <option value="Moonlight Sonata (Beethoven)">Moonlight Sonata (Beethoven)</option>
-  <option value="Fur Elise (Beethoven)">Für Elise (Beethoven)</option>
-  <option value="Clair de Lune (Debussy)">Clair de Lune (Debussy)</option>
-  <option value="Nocturne Op.9 No.2 (Chopin)">Nocturne Op.9 No.2 (Chopin)</option>
-  <option value="The Four Seasons - Spring (Vivaldi)">The Four Seasons - Spring (Vivaldi)</option>
-  <option value="Canon in D (Pachelbel)">Canon in D (Pachelbel)</option>
-  <option value="Hungarian Rhapsody No.2 (Liszt)">Hungarian Rhapsody No.2 (Liszt)</option>
-  <option value="Swan Lake (Tchaikovsky)">Swan Lake (Tchaikovsky)</option>
-  <option value="Rhapsody in Blue (Gershwin)">Rhapsody in Blue (Gershwin)</option>
-  <option value="Gymnopédie No.1 (Satie)">Gymnopédie No.1 (Satie)</option>
-</select>
-          <label>Mood (e.g., happy, sad, mysterious)</label>
-          <input id="moodInput" type="text" maxlength="40" placeholder="e.g., melancholic" />
-          <label>Optional description (scene/imagery)</label>
-          <textarea id="descInput" maxlength="160" placeholder="e.g., a quiet moonlit lake, soft ripples, distant piano"></textarea>
-          <button id="pieceBtn" class="btn">Add Piece & Create Artwork</button>
-          <p id="pieceWarn" class="subtle hidden">Only piece titles are allowed (no chat or unrelated text).</p>
+  <div class="container">
+    <!-- Music Assistant (not chatbot) -->
+  <label for="pieceMood">Describe your piece (mood, details):</label>
+  <textarea id="pieceMood" rows="3" placeholder="e.g., A sad, emotional interpretation of Moonlight Sonata..."></textarea>
+  <button id="generateImageBtn">🎨 Generate Visual Artwork</button>
+  <div class="generated-image" id="generatedImage"></div>
+  </div>
 
-          <div id="pieceFound" class="hidden" style="margin-top:12px">
-            <div id="pieceCard" class="card" style="padding:12px; border-radius:14px;"></div>
-          </div>
-
-          <div class="imgBox" id="imgBox" style="margin-top:12px"></div>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <footer class="subtle" style="text-align:center; margin-top:8px;">
-    Prototype: on-device pitch + on-demand artwork via backend proxy.
-  </footer>
+  <div class="container metronome">
+    <h2>⏱️ Metronome</h2>
+    <input type="range" id="bpmSlider" min="40" max="208" value="100">
+    <p>BPM: <span id="bpmValue">100</span></p>
+    <button id="startMetronome">Start</button>
+    <button id="stopMetronome">Stop</button>
+  </div>
 
   <script>
-    // --------- App State ----------
-    const state = { user:null, audio:null, analyser:null, isClicking:false, nextTick:0, bpm:100, piece:null };
+    // 🎤 Record & Compare (real audio recording)
+    const recordBtn = document.getElementById("recordBtn");
+    const stopRecordBtn = document.getElementById("stopRecordBtn");
+    const feedbackBox = document.getElementById("feedbackBox");
+    const audioPlayback = document.getElementById("audioPlayback");
+    let mediaRecorder, audioChunks = [];
 
-    // --------- Registration ----------
-    document.getElementById('regForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      state.user = Object.fromEntries(new FormData(e.target).entries());
-      // set BPM based on level
-      const base = state.user.level === 'Beginner' ? 80 : state.user.level === 'Intermediate' ? 100 : 120;
-      document.getElementById('bpm').value = base;
-      document.getElementById('bpmVal').textContent = base;
-      state.bpm = base;
-      show('screen-practice');
-    });
-    function show(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active')); document.getElementById(id).classList.add('active'); }
-
-    // --------- Metronome ----------
-    const bpmSlider = document.getElementById('bpm');
-    const bpmVal = document.getElementById('bpmVal');
-    const metroBtn = document.getElementById('metroToggle');
-
-    bpmSlider.addEventListener('input', () => { state.bpm = +bpmSlider.value; bpmVal.textContent = state.bpm; });
-
-    metroBtn.addEventListener('click', () => {
-      if (!state.audio) state.audio = new (window.AudioContext || window.webkitAudioContext)();
-      state.isClicking = !state.isClicking;
-      metroBtn.textContent = state.isClicking ? 'Stop' : 'Start';
-      if (state.isClicking) scheduleClicks();
-    });
-
-    function scheduleClicks() {
-      if (!state.audio || !state.isClicking) return;
-      const now = state.audio.currentTime;
-      if (state.nextTick < now) state.nextTick = now + 0.05;
-      while (state.nextTick < now + 0.2) {
-        clickAt(state.nextTick);
-        state.nextTick += 60.0 / state.bpm;
-      }
-      requestAnimationFrame(scheduleClicks);
-    }
-    function clickAt(time) {
-      const osc = state.audio.createOscillator();
-      const env = state.audio.createGain();
-      osc.type = 'square';
-      osc.frequency.value = 1000;
-      env.gain.setValueAtTime(0, time);
-      env.gain.linearRampToValueAtTime(0.6, time + 0.005);
-      env.gain.exponentialRampToValueAtTime(0.001, time + 0.1);
-      osc.connect(env).connect(state.audio.destination);
-      osc.start(time); osc.stop(time + 0.11);
-    }
-
-    // --------- Microphone (basic pitch) ----------
-    const micBtn = document.getElementById('micBtn');
-    const micDot = document.getElementById('micDot');
-    const pitchText = document.getElementById('pitchText');
-    const noteText = document.getElementById('noteText');
-
-    micBtn.addEventListener('click', async () => {
+    recordBtn.addEventListener("click", async () => {
+      feedbackBox.innerText = "Recording... Click Stop Recording when done.";
+      recordBtn.style.display = "none";
+      stopRecordBtn.style.display = "inline-block";
+      audioPlayback.style.display = "none";
+      audioChunks = [];
       try {
-        if (!state.audio) state.audio = new (window.AudioContext || window.webkitAudioContext)();
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        const source = state.audio.createMediaStreamSource(stream);
-        const analyser = state.analyser = state.audio.createAnalyser();
-        analyser.fftSize = 2048;
-        source.connect(analyser);
-        micDot.classList.add('ok');
-        micBtn.textContent = 'Listening…';
-        analyse();
-      } catch (e) {
-        alert('Microphone access denied. Enable it to analyze your playing.');
+        mediaRecorder = new MediaRecorder(stream);
+        mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
+        mediaRecorder.onstop = async () => {
+          const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+          const reader = new FileReader();
+          reader.onloadend = async () => {
+            const base64Audio = reader.result.split(",")[1];
+            audioPlayback.src = URL.createObjectURL(audioBlob);
+            audioPlayback.style.display = "block";
+            feedbackBox.innerText = "Analyzing your performance with AI...";
+            const piece = document.getElementById("piece").value;
+            fetch("/api/compare_music", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ piece: piece, recording: base64Audio })
+            })
+            .then(res => res.json())
+            .then(data => {
+              feedbackBox.innerText = data.feedback || (data.error ? "Error: " + data.error : "No feedback received.");
+            })
+            .catch(err => {
+              feedbackBox.innerText = "Error: " + err;
+            });
+          };
+          reader.readAsDataURL(audioBlob);
+        };
+        mediaRecorder.start();
+      } catch (err) {
+        feedbackBox.innerText = "Microphone access denied or not available.";
+        recordBtn.style.display = "inline-block";
+        stopRecordBtn.style.display = "none";
       }
     });
 
-    function analyse() {
-      if (!state.analyser) return;
-      const buf = new Float32Array(2048);
-      state.analyser.getFloatTimeDomainData(buf);
-      const freq = autoCorrelate(buf, state.audio.sampleRate);
-      if (freq > 0) {
-        pitchText.textContent = freq.toFixed(1) + ' Hz';
-        const note = noteFromPitch(freq);
-        noteText.textContent = note;
-      } else {
-        pitchText.textContent = '—';
-        noteText.textContent = '—';
+    stopRecordBtn.addEventListener("click", () => {
+      if (mediaRecorder && mediaRecorder.state === "recording") {
+        mediaRecorder.stop();
+        stopRecordBtn.style.display = "none";
+        recordBtn.style.display = "inline-block";
       }
-      requestAnimationFrame(analyse);
-    }
+    });
 
-    function autoCorrelate(buf, sampleRate) {
-      const SIZE = buf.length;
-      let rms = 0;
-      for (let i=0;i<SIZE;i++) rms += buf[i]*buf[i];
-      rms = Math.sqrt(rms/SIZE);
-      if (rms < 0.01) return -1;
-      let r1=0, r2=SIZE-1, thresh=0.2;
-      for (let i=0;i<SIZE/2;i++) if (Math.abs(buf[i])<thresh){ r1=i; break; }
-      for (let i=1;i<SIZE/2;i++) if (Math.abs(buf[SIZE-i])<thresh){ r2=SIZE-i; break; }
-      const newBuf = buf.slice(r1, r2);
-      const n = newBuf.length;
-      const autocorr = new Array(n).fill(0);
-      for (let lag=0; lag<n; lag++){ for (let i=0; i<n-lag; i++) autocorr[lag] += newBuf[i]*newBuf[i+lag]; }
-      let d=0; while (d<n-1 && autocorr[d] > autocorr[d+1]) d++;
-      let maxPos=d, maxVal=-1;
-      for (let i=d; i<n; i++){ if (autocorr[i] > maxVal){ maxVal = autocorr[i]; maxPos = i; } }
-      const T0 = maxPos || 1;
-      return sampleRate/T0;
-    }
-    function noteFromPitch(freq){
-      const A4 = 440;
-      const n = Math.round(12 * Math.log2(freq/A4));
-      const NOTES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
-      const idx = (n + 9 + 1200) % 12;
-      const octave = 4 + Math.floor((n + 9)/12);
-      return NOTES[idx] + octave;
-    }
-
-    // --------- Strict piece title validator ----------
-    function isPieceTitle(text){
-      if (!text) return false;
-      if (text.length < 3 || text.length > 80) return false;
-      if (/[?]|\\b(chat|hello|how are you|help|tell me|what|why|how)\\b/i.test(text)) return false;
-      return /^[\\w\\s.,'’–—#°/()]+$/u.test(text);
-    }
-
-    // --------- Assistant + Image Generation ----------
-    const pieceBtn = document.getElementById('pieceBtn');
-    const pieceWarn = document.getElementById('pieceWarn');
-    const pieceFound = document.getElementById('pieceFound');
-    const pieceCard = document.getElementById('pieceCard');
-    const imgBox = document.getElementById('imgBox');
-
-    pieceBtn.addEventListener('click', async () => {
-      const piece = (document.getElementById('pieceInput').value||'').trim();
-      const mood  = (document.getElementById('moodInput').value||'').trim();
-      const desc  = (document.getElementById('descInput').value||'').trim();
-
-      if (!isPieceTitle(piece)){ pieceWarn.classList.remove('hidden'); return; }
-      pieceWarn.classList.add('hidden');
-
-      // mock metadata card
-      pieceFound.classList.remove('hidden');
-      pieceCard.innerHTML = `
-        <div style="display:flex;justify-content:space-between;gap:10px;align-items:center">
-          <div>
-            <div style="font-weight:800;">${piece}</div>
-            <div class="subtle">Mood: <b>${mood || '—'}</b> • Description: <b>${desc || '—'}</b></div>
-          </div>
-          <span class="chip">Artwork</span>
-        </div>
-      `;
-
-      imgBox.innerHTML = `<p class="subtle">Generating artwork…</p>`;
-
-      try {
-        const res = await fetch('/generate-image', {
-          method: 'POST',
-          headers: { 'Content-Type':'application/json' },
-          body: JSON.stringify({ piece, mood, desc, instrument: state?.user?.instrument })
-        });
-        if (!res.ok) throw new Error('Image service error');
-        const data = await res.json();
-        if (data.imageUrl) {
-          imgBox.innerHTML = `<img alt="Artwork for ${piece}" src="${data.imageUrl}" />`;
-        } else if (data.imageB64) {
-          imgBox.innerHTML = `<img alt="Artwork for ${piece}" src="data:image/png;base64,${data.imageB64}" />`;
+    // 🎨 Image Generator (calls backend)
+    const generateImageBtn = document.getElementById("generateImageBtn");
+    const generatedImage = document.getElementById("generatedImage");
+    generateImageBtn.addEventListener("click", () => {
+      const piece = document.getElementById("piece").value;
+      const mood = document.getElementById("pieceMood").value;
+      generatedImage.innerHTML = `<p>Generating artwork for your description...</p>`;
+      fetch("/api/generate_image", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ piece: piece, mood: mood, description: mood })
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.image_url) {
+          generatedImage.innerHTML = `<img src="${data.image_url}" alt="Generated Artwork">`;
         } else {
-          imgBox.innerHTML = `<p>⚠️ Could not generate artwork.</p>`;
+          generatedImage.innerHTML = `<p>Error: ${data.error || "No image generated."}</p>`;
         }
-      } catch (err) {
-        console.error(err);
-        imgBox.innerHTML = `<p>⚠️ Error connecting to AI image service.</p>`;
-      }
+      })
+      .catch(err => {
+        generatedImage.innerHTML = `<p>Error: ${err}</p>`;
+      });
+    });
+
+    // ⏱️ Metronome
+    let audioCtx = null, intervalId = null;
+    document.getElementById("bpmSlider").addEventListener("input", function() {
+      document.getElementById("bpmValue").innerText = this.value;
+    });
+    document.getElementById("startMetronome").addEventListener("click", function() {
+      if (intervalId) return;
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const bpm = parseInt(document.getElementById("bpmSlider").value);
+      const interval = (60 / bpm) * 1000;
+      intervalId = setInterval(() => {
+        const osc = audioCtx.createOscillator();
+        osc.connect(audioCtx.destination);
+        osc.frequency.value = 1000;
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.1);
+      }, interval);
+    });
+    document.getElementById("stopMetronome").addEventListener("click", function() {
+      clearInterval(intervalId);
+      intervalId = null;
     });
   </script>
+
 </body>
 </html>
